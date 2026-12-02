@@ -1,0 +1,9 @@
+{
+  "format": "mockbox-environment/1",
+  "name": "CI example",
+  "type": "TESTING",
+  "baseUrl": "{{base_url}}",
+  "variables": [{ "key": "api_token", "value": null, "secret": true, "hasValue": false }],
+  "defaultHeaders": [],
+  "auth": { "type": "BEARER", "username": null, "secret": "{{api_token}}", "headerName": null }
+}

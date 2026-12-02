@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Backend
+backend/target/
+backend/data/
+*.log
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+coverage/
+
+# CLI
+cli/dist/
+cli/.test-build/
+
+# Exported MockBox files can contain traffic and secrets.
+*.mockbox-env.json
+*.mockbox-session.json
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${TEST_DATASOURCE_URL:jdbc:h2:mem:mockbox;DB_CLOSE_DELAY=-1}
+    username: ${TEST_DATASOURCE_USERNAME:sa}
+    password: ${TEST_DATASOURCE_PASSWORD:}
+mockbox:
+  admin-token: ""
+  max-request-body-bytes: 1024
+  # A throwaway key that exists only for tests.
+  encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  webhooks:
+    max-body-bytes: 4096
+    rate-limit-per-minute: 1000

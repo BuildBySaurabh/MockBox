@@ -1,0 +1,11 @@
+{
+  "name": "Smoke tests",
+  "baseUrl": "{{base_url}}",
+  "tests": [
+    {
+      "name": "returns the user",
+      "request": { "method": "GET", "path": "/api/users/1" },
+      "expect": { "status": 200, "maxDurationMs": 2000, "jsonEquals": { "id": 1 } }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+api-tests:
+  image: node:22
+  script:
+    - (cd cli && npm ci && npm run build)
+    - node cli/dist/main.js test run tests/suite.json --report-junit report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+  variables:
+    MOCKBOX_VAR_base_url: $API_BASE_URL

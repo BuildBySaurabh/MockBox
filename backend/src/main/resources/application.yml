@@ -1,0 +1,56 @@
+server:
+  port: ${SERVER_PORT:8080}
+  # Loopback by default. Binding elsewhere requires a token (see ManagementSecurityStartupCheck).
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: mockbox
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/mockbox}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  codec:
+    max-in-memory-size: 2MB
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+mockbox:
+  version: 0.1.0
+  # Optional. When set, every /api/** call (except /api/health) needs the X-MockBox-Token header.
+  admin-token: ${MOCKBOX_ADMIN_TOKEN:}
+  allow-unauthenticated: ${MOCKBOX_ALLOW_UNAUTHENTICATED:false}
+  # Host names accepted by the management API when no token is set (DNS-rebinding protection).
+  allowed-hosts: ${MOCKBOX_ALLOWED_HOSTS:localhost,127.0.0.1,[::1]}
+  allowed-origins: ${MOCKBOX_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  # Maximum body a client may send to /mock/** (bytes, capped at 1 MB).
+  max-request-body-bytes: ${MOCKBOX_MAX_REQUEST_BODY_BYTES:262144}
+  # 32 random bytes in Base64. Needed only to store secret environment variables.
+  encryption-key: ${MOCKBOX_ENCRYPTION_KEY:}
+  chaos:
+    # Safety ceilings. No chaos rule can exceed them.
+    max-latency-ms: ${MOCKBOX_CHAOS_MAX_LATENCY_MS:30000}
+    max-timeout-ms: ${MOCKBOX_CHAOS_MAX_TIMEOUT_MS:60000}
+    max-duration-minutes: ${MOCKBOX_CHAOS_MAX_DURATION_MINUTES:1440}
+  webhooks:
+    public-base-url: ${MOCKBOX_PUBLIC_BASE_URL:http://localhost:8080}
+    # Largest webhook body accepted (bytes, capped at 1 MB).
+    max-body-bytes: ${MOCKBOX_WEBHOOK_MAX_BODY_BYTES:524288}
+    rate-limit-per-minute: ${MOCKBOX_WEBHOOK_RATE_LIMIT:300}
+    # Comma-separated host:port entries that replay may reach even though they are internal.
+    replay-allowed-targets: ${MOCKBOX_REPLAY_ALLOWED_TARGETS:}
+    replay-timeout-seconds: 15
+    replay-max-response-bytes: 262144
+
+logging:
+  level:
+    root: INFO

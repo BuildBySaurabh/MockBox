@@ -1,0 +1,77 @@
+name: mockbox
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mockbox
+      POSTGRES_USER: mockbox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mockbox_local_only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mockbox -d mockbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mockbox
+      SPRING_DATASOURCE_USERNAME: mockbox
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-mockbox_local_only}
+      SERVER_ADDRESS: 0.0.0.0
+      MOCKBOX_ADMIN_TOKEN: ${MOCKBOX_ADMIN_TOKEN:-}
+      # Needed because the container listens on 0.0.0.0. Safe only while the port below
+      # stays bound to 127.0.0.1. Before exposing it, set a token and change this to false.
+      MOCKBOX_ALLOW_UNAUTHENTICATED: "true"
+      MOCKBOX_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      MOCKBOX_MAX_REQUEST_BODY_BYTES: ${MOCKBOX_MAX_REQUEST_BODY_BYTES:-262144}
+      MOCKBOX_PUBLIC_BASE_URL: ${MOCKBOX_PUBLIC_BASE_URL:-http://localhost:8080}
+      MOCKBOX_WEBHOOK_MAX_BODY_BYTES: ${MOCKBOX_WEBHOOK_MAX_BODY_BYTES:-524288}
+      MOCKBOX_WEBHOOK_RATE_LIMIT: ${MOCKBOX_WEBHOOK_RATE_LIMIT:-300}
+      MOCKBOX_REPLAY_ALLOWED_TARGETS: ${MOCKBOX_REPLAY_ALLOWED_TARGETS:-}
+      # Needed only to store secret environment variables. There is deliberately no default.
+      MOCKBOX_ENCRYPTION_KEY: ${MOCKBOX_ENCRYPTION_KEY:-}
+      MOCKBOX_CHAOS_MAX_LATENCY_MS: ${MOCKBOX_CHAOS_MAX_LATENCY_MS:-30000}
+      MOCKBOX_CHAOS_MAX_TIMEOUT_MS: ${MOCKBOX_CHAOS_MAX_TIMEOUT_MS:-60000}
+      MOCKBOX_CHAOS_MAX_DURATION_MINUTES: ${MOCKBOX_CHAOS_MAX_DURATION_MINUTES:-1440}
+    # Lets replay reach apps on the host (Linux needs this; the target must still be allowed).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      # Uses bash itself, so the image needs no extra tools.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_PUBLIC_MOCK_BASE_URL: http://localhost:8080
+        VITE_GITHUB_URL: ${VITE_GITHUB_URL:-https://github.com/}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "127.0.0.1:5173:5173"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

@@ -1,0 +1,14 @@
+pipeline {
+  agent { docker { image 'node:22' } }
+  environment { MOCKBOX_VAR_base_url = "${params.API_BASE_URL}" }
+  parameters { string(name: 'API_BASE_URL', description: 'API under test') }
+  stages {
+    stage('API tests') {
+      steps {
+        sh 'cd cli && npm ci && npm run build'
+        sh 'node cli/dist/main.js test run tests/suite.json --report-junit report.xml'
+      }
+    }
+  }
+  post { always { junit 'report.xml' } }
+}
