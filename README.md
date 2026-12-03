@@ -38,6 +38,39 @@ MockBox is the version of that throwaway server you would build if you had a fre
 - Webhooks get a real inbox you can inspect and replay.
 - It all runs locally and keeps your data on your machine.
 
+  
+
+## Screenshots
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <h3>Edit EndPoint</h3>
+      <img src="https://github.com/user-attachments/assets/627990de-4d44-4271-8e4d-222aa517a264" width="100%" alt="MockBox Dashboard"/>
+    </td>
+    <td align="center" width="50%">
+      <h3>Testing</h3>
+      <img src="https://github.com/user-attachments/assets/6cc0c6c5-682a-44ac-ab71-acccd44dc423" width="100%" alt="MockBox Mock Endpoints"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <h3>Request Inspector</h3>
+      <img src="https://github.com/user-attachments/assets/f84e1b66-9c4c-4f50-8690-70084bf7d92a" width="100%" alt="MockBox Request Inspector"/>
+    </td>
+    <td align="center" width="50%">
+      <h3>Overviewg</h3>
+      <img src="https://github.com/user-attachments/assets/a3e7c463-5a2f-474b-9e0b-e4c98c5cbb43" width="100%" alt="MockBox Chaos Testing"/>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+
+
 ## What you can do with it
 
 | | |
