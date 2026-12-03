@@ -270,14 +270,61 @@ A suite is a JSON file. This one checks your own API and does not need MockBox t
   "baseUrl": "http://localhost:3000",
   "tests": [
     {
-      "name": "list users works",
-      "request": { "method": "GET", "path": "/api/users" },
-      "expect": { "status": 200, "maxDurationMs": 1000 }
+      "name": "GET request works",
+      "request": {
+        "method": "GET",
+        "path": "/get"
+      },
+      "expect": {
+        "status": 200
+      }
     },
     {
-      "name": "missing user gives 404",
-      "request": { "method": "GET", "path": "/api/users/99999" },
-      "expect": { "status": 404 }
+      "name": "POST request works",
+      "request": {
+        "method": "POST",
+        "path": "/post",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "project": "MockBox",
+          "type": "API Testing"
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "PUT request works",
+      "request": {
+        "method": "PUT",
+        "path": "/put"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "404 response testing",
+      "request": {
+        "method": "GET",
+        "path": "/status/404"
+      },
+      "expect": {
+        "status": 404
+      }
+    },
+    {
+      "name": "Response headers testing",
+      "request": {
+        "method": "GET",
+        "path": "/response-headers?X-MockBox=Test"
+      },
+      "expect": {
+        "status": 200
+      }
     }
   ]
 }
